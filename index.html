@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>岗前培训题库：过户、优选号码、销户</title>
+<style>
+:root{
+  --bg:#f6f3ec; --ink:#24211c; --sub:#6b6459; --line:#ddd5c6;
+  --acc:#4c6b2f; --acc-l:#e8efdb; --card:#fffdf8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;
+  padding-bottom:56px;
+}
+header{
+  position:sticky;top:0;z-index:10;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:10px 12px 8px;
+}
+h1{margin:0 0 8px;font-size:17px;font-weight:700;letter-spacing:.2px}
+h1 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:6px}
+.searchrow{display:flex;gap:8px}
+#q{
+  flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--card);color:var(--ink);outline:none;
+}
+#q:focus{border-color:var(--acc)}
+#clear{
+  border:1px solid var(--line);background:var(--card);color:var(--sub);
+  border-radius:10px;font-size:14px;padding:0 14px;cursor:pointer;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  font-size:12px;padding:4px 10px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--sub);cursor:pointer;user-select:none;white-space:nowrap;
+}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.meta{padding:8px 14px 0;font-size:12px;color:var(--sub)}
+.list{padding:0 10px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  margin:10px 0;padding:10px 12px 12px;
+}
+.card .tag{
+  display:inline-block;font-size:11px;color:var(--acc);background:var(--acc-l);
+  border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px;
+}
+.card .no{font-size:12px;color:var(--sub)}
+.qt{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.ans{
+  margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--acc-l);
+  border-left:3px solid var(--acc);white-space:pre-wrap;word-break:break-word;font-size:15px;
+}
+.ans .lbl{font-size:11px;color:var(--acc);font-weight:700;display:block;margin-bottom:2px}
+mark{background:#ffe9a8;color:inherit;padding:0 1px;border-radius:3px}
+.empty{text-align:center;color:var(--sub);padding:36px 16px;font-size:14px}
+.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  display:flex;background:var(--card);
+  border-top:1px solid var(--line);
+  height:56px;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;color:var(--sub);cursor:pointer;gap:2px;
+  -webkit-user-select:none;user-select:none;
+}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--acc)}
+.tab .tlabel{font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>岗前培训题库<small>过户 · 优选号码 · 销户</small></h1>
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="输入关键词搜索题目" autocomplete="off" enterkeyhint="search">
+    <button id="clear" type="button">清空</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="meta" id="meta"></div>
+<div class="list" id="list"></div>
+
+<nav class="tabs">
+  <div class="tab on" data-page="all" onclick="switchPage('all')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+    <span class="tlabel">全部</span>
+  </div>
+  <div class="tab" data-page="过" onclick="switchPage('过')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <span class="tlabel">过户</span>
+  </div>
+  <div class="tab" data-page="优" onclick="switchPage('优')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+    <span class="tlabel">优选号码</span>
+  </div>
+  <div class="tab" data-page="销" onclick="switchPage('销')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+    <span class="tlabel">销户</span>
+  </div>
+</nav>
+
+<script id="bank" type="application/json">[{"t": "过", "s": "过户咨询", "n": 1, "q": "手机号码登记的证件信息可以直接修改吗？", "a": "不可以。号码登记的证件信息不可以直接修改，如果想要更改，则需要办理过户手续。"}, {"t": "过", "s": "过户咨询", "n": 2, "q": "融合套餐的户主和成员可以办理过户吗？", "a": "融合套餐户主、成员都不可以过户。若一定要办理需先取消融合套餐后才能办理过户。"}, {"t": "过", "s": "过户咨询", "n": 3, "q": "家庭统一支付的户主可以办理过户吗？", "a": "家庭统一支付的户主不可以办理过户。户主需要过户时，需要先取消家庭统一支付。成员可以直接办理过户业务（预变更状态下除外）。"}, {"t": "过", "s": "过户咨询", "n": 4, "q": "作为统一支付成员的包年宽带可以办理过户吗？", "a": "可以。作为统一支付成员的包年宽带，成员可以办理过户业务（预变更状态下除外）。"}, {"t": "过", "s": "过户咨询", "n": 5, "q": "托收账户办理过户时，过户双方不在同一个托收账户怎么办？", "a": "若过户双方不在同一个托收账户，则需先取消托收再过户。"}, {"t": "过", "s": "过户咨询", "n": 6, "q": "过户时过出方套餐为已下线套餐怎么办？", "a": "过入方需修改为当前大众市场开放的个人客户套餐，当月便可办理过户。"}, {"t": "过", "s": "过户办理", "n": 7, "q": "18周岁以上客户办理个人过户给个人需要携带什么证件？", "a": "过出、过入双方携带本人有效身份证件原件、SIM卡办理。"}, {"t": "过", "s": "过户办理", "n": 8, "q": "未满16周岁客户办理过户需要什么证件和条件？", "a": "要求法定代理人携带客户本人有效身份证件、代理人有效身份证件、能证明监护关系的相关证件（如户口本、出生证等）办理，且必须法定代理人本人到场。法定代理人主要为父母，父母已死亡或无监护能力的，则为其他户口本上的家庭成员如祖父母、外祖父母等。"}, {"t": "过", "s": "过户办理", "n": 9, "q": "个人过户给单位（或单位过户给个人）需要携带什么证件？", "a": "个人：携带有效证件原件。单位：由经办人携带单位证件、单位委托授权书、经办人身份证件。过出方需提供SIM卡办理。"}, {"t": "过", "s": "过户办理", "n": 10, "q": "个人过户给单位时，过入方为单位客户有什么特殊要求？", "a": "过入方为单位客户（等同于新入网），2021年6月1日起，需提交集团客户开卡申请单，客户经理评估审批通过提交单位户名电话卡开卡风险评估表后才能办理。需新使用人本人携带身份证件原件到现场办理。"}, {"t": "过", "s": "过户办理", "n": 11, "q": "单位过户给单位需要携带什么证件？", "a": "由双方单位的经办人各自携带单位证件、单位委托授权书、经办人有效身份证件原件和SIM卡办理，新使用人本人也需携带有效证件到现场办理。"}, {"t": "过", "s": "过户办理", "n": 12, "q": "过出方已死亡时，手机号码怎么处理？", "a": "手机号码不能作为财产继承，由公司统一收回（销户）。但手机号码里的话费余额可作为财产转移至指定继承人。"}, {"t": "过", "s": "过户办理", "n": 13, "q": "过出方已死亡，指定继承人要求继续使用此号码怎么办？", "a": "需指定继承人携带并出示真实有效的相关书面证明到营业厅办理，详见知识库办理说明。"}, {"t": "过", "s": "过户办理", "n": 14, "q": "过出方被监禁时如何办理过户？", "a": "过出方因被监禁而无法到场，代办人携带并出示法院判决书（或公安等监禁单位盖章确认证明）、公证机关公证的代办委托书、代办人有效身份证件进行代办。"}, {"t": "过", "s": "过户办理", "n": 15, "q": "跨省过户有什么限制条件？", "a": "仅限第二代身份证实名登记客户开放，仅限个人转给个人，不支持未满16周岁办理过户。需机主双方同时到漫游省指定营业厅办理。同一号码两次过户时间不能少于30天。涉及需要返还实物类业务不能办理。"}, {"t": "过", "s": "线上过户", "n": 16, "q": "客户不方便去营业厅，可以线上过户吗？", "a": "可以，目前浙江移动开放线上过户，客户可通过中国移动APP上搜索线上过户，找到入口后按照界面提示操作。"}, {"t": "过", "s": "线上过户", "n": 17, "q": "中国移动APP线上过户的具体步骤是什么？", "a": "第一步：原机主发起线上过户申请。第二步：原机主完成身份验证。第三步：原机主签署电子协议，浏览线上协议并完成电子协议签字，确认过户，保存原机主过户信息。第四步：通知新机主业务办理。"}, {"t": "过", "s": "线上过户", "n": 18, "q": "线上过户时新机主和原机主不在同一处怎么操作？", "a": "原机主需填写新机主接收短信手机号码，为新机主下发业务办理短信，并提醒新机主2小时内按照短信内容完成相关操作。"}, {"t": "过", "s": "过户预处理", "n": 19, "q": "过户问题涉及知识点较多，如何提高回答准确性？", "a": "常用过户预处理菜单，可提高回答准确性。路径：预处理2.0-过户预处理，根据预处理指引查证解释客户问题。"}, {"t": "过", "s": "过户预处理", "n": 20, "q": "遇到客户咨询过户问题时需先确认什么？", "a": "优先确认过户号码是否为优选号码，优选号码签约期内原则上不得过户，若客户要求过户，请查看全省优选号码管理办法（2020版）过户要求。"}, {"t": "过", "s": "过户预处理", "n": 21, "q": "遇到客户咨询过户问题时需区分什么？", "a": "需注意区分四种过户场景：个人过户给个人、个人过户给单位（或单位过户给个人）、单位过户给单位、特殊情况。"}, {"t": "过", "s": "关联知识", "n": 22, "q": "过户后新老客户能查询之前的详单记录吗？", "a": "自过户之日起，新老客户均无法查询之前的详单记录。新客户可查询当月帐单，次月可打印当月发票。过户后原来的任何信息均不再提供查询，过户前的发票不能打印。"}, {"t": "过", "s": "关联知识", "n": 23, "q": "过户能通过密码办理吗？", "a": "不能通过密码办理，临时身份证仅限本人办理。"}, {"t": "优", "s": "优选号码基础", "n": 1, "q": "优选号码根据号码尾号排列规则分为几级？签约期多长？", "a": "根据号码尾号排列规则，优选号码共分六级，签约期最短5年，最长20年。"}, {"t": "优", "s": "优选号码基础", "n": 2, "q": "客户想买好一点的号码，优选号码的查询方法是什么？", "a": "判断（查询）方法：客户业务信息-优选号码。"}, {"t": "优", "s": "优选号码规则", "n": 3, "q": "优选号码签约期内可以办理过户吗？", "a": "签约期内原则上不得过户，如若客户要求过户，则视为违约，根据协议要求收取相应的损失赔偿金。"}, {"t": "优", "s": "优选号码规则", "n": 4, "q": "优选号码原客户销户后一年内可以申请原号重新入网吗？", "a": "优选号码原客户在销户后一年内提出原号重新入网申请的，如该号码具备放号条件，客户已结清名下所有号码的欠费，原则上应予以满足，并根据该优选号码标准的预存话费、标准月保底金额和标准签约期，选择市面上的营销政策新入网。"}, {"t": "优", "s": "优选号码规则", "n": 5, "q": "优选号码销户后多久内可以重新入网原号？", "a": "一年内。优选号码原客户在销户后一年内提出原号重新入网申请的，原则上应予以满足。"}, {"t": "优", "s": "优选号码规则", "n": 6, "q": "优选号码客户提供升级服务是从什么时候开始的？", "a": "2019年12月25日起，针对优选号码客户提供升级服务，客户可在承诺在网时间内享受10088电话经理专属服务。"}, {"t": "优", "s": "优选号码规则", "n": 7, "q": "优选号码保底类型是什么？", "a": "优选号码保底类型为就高型保底。保底消费含账单中除代收费、各类预缴优惠以外的实收费用。"}, {"t": "优", "s": "优选号码规则", "n": 8, "q": "优选号码停机时还需要收取保底消费吗？", "a": "保底消费按月收取，停机（含停机保号、欠费停机等）仍需收取保底消费；入网首月按日收取，次月起按全额收取。当月消费低于保底额度的将按保底额度收取。"}, {"t": "优", "s": "案例分享", "n": 9, "q": "客户用朋友身份证入网了198888号码，想过户给自己，是否需要重新预存话费？", "a": "应先询问客户完整手机号码，判断是否为优选号码。如是优选号码，应根据采编：基础服务/基础业务/营业厅规范/全省/全省优选号码管理办法（2020版）办理。过户仅在自办营业厅办理。签约期内优选号码过户、销户、携转均视为违约，须以协议为基础收取相应损失赔偿金（损失赔偿金=该号码标准月保底金额乘以未履行完的签约期月份乘以95%）。不需要重新预存话费。"}, {"t": "销", "s": "销户基础", "n": 1, "q": "客户来电想办理销户，第一步应该做什么？", "a": "聆听客户诉求，确认客户销户意向、销户号码，非本机需验证客户身份。"}, {"t": "销", "s": "销户基础", "n": 2, "q": "判断客户类型确认是否需要挽留的判断方式是什么？", "a": "通过预处理前台2.0-退网销户预处理，查询是否为OAO或校园目标客户。"}, {"t": "销", "s": "销户基础", "n": 3, "q": "OAO和校园目标客户需要挽留吗？", "a": "OAO和校园目标客户无需挽留，主推线上销户，下发销户链接，销户处理结果会有电话或短信通知。普通客户仍需主动询问原因并挽留。"}, {"t": "销", "s": "销户办理", "n": 4, "q": "普通客户线上销户的条件是什么？", "a": "销户号码需登记证件为居民身份证，实名且满16周岁。符合条件则主动推荐线上销户方式，下发销户链接。"}, {"t": "销", "s": "销户办理", "n": 5, "q": "不符合线上销户条件的普通客户怎么办理？", "a": "引导客户持有效证件到归属地营业厅办理销户。"}, {"t": "销", "s": "销户办理", "n": 6, "q": "OAO客户提交协调单的路径是什么？", "a": "提交移动业务-销户-全局流转-业务规则咨询/查询-线上放号。"}, {"t": "销", "s": "销户办理", "n": 7, "q": "校园客户提交协调单的路径是什么？", "a": "提交移动业务-销户-全局流转-业务规则咨询/直询-校园客户。"}, {"t": "销", "s": "销户办理", "n": 8, "q": "OAO客户销户链接下发口径是什么？", "a": "您好，您可以申请线上销户，我马上给您下发线上销户链接，请使用销户号码点击链接由户主本人按提示操作，我们会有专人在48小时内处理，您也可以通过线上销户链接申请页面查询销户进度。在此期间请您耐心等待，我们会争取尽快给您一个答复。"}, {"t": "销", "s": "销户办理", "n": 9, "q": "校园客户销户链接下发口径是什么？", "a": "您好，您可以申请线上销户，我马上给您下发线上销户链接（校园客户专属链接），请使用销户号码点击链接由户主本人按提示操作，我们会有专人在48小时内处理，您也可以通过线上销户链接申请页面查询销户进度。在此期间请您耐心等待，我们会争取尽快给您一个答复。"}, {"t": "销", "s": "销户办理", "n": 10, "q": "线下营业厅归属地销户，个人客户需要携带什么？", "a": "需本人持有效证件原件、原卡到现场办理，严格执行有效证件基础认证方式，并对证件进行留存，销户客户需签字确认。"}, {"t": "销", "s": "销户办理", "n": 11, "q": "归属地销户允许跨县域办理吗？", "a": "可以。客户可在归属地营业厅办理销户，允许地市跨县域办理。"}, {"t": "销", "s": "销户办理", "n": 12, "q": "省内跨区预约销户的适用范围是什么？", "a": "仅限浙江省内手机号码客户（不含宽带、无线座机客户）。"}, {"t": "销", "s": "销户办理", "n": 13, "q": "省内跨区预约销户时余额转移怎么处理？", "a": "建议回归属地办理。"}, {"t": "销", "s": "销户办理", "n": 14, "q": "存在下周期生效业务或促销活动时能办理省内跨区预约销户吗？", "a": "无法办理预约销户，需次月生效后才能预约办理。因部分促销活动合约期内不允许办理销户，故在提醒客户次月重新预约之前需做好判断和解释。"}, {"t": "销", "s": "销户办理", "n": 15, "q": "省际跨区销户的证件范围是什么？", "a": "仅限第二代身份证，其他证件不可以办理省际跨区销户。"}, {"t": "销", "s": "销户办理", "n": 16, "q": "省际跨区销户的认证要求是什么？可以代办吗？", "a": "证件真实性认证、人证一致性认证必须全部通过才可办理。仅限本人办理，不可以代办。"}, {"t": "销", "s": "销户挽留", "n": 17, "q": "客户觉得话费太贵要销户，怎么挽留？", "a": "从网络领先方面进行挽留，如：我们的资费相对其它运营商略微高了一点，但我们的网络覆盖比较广泛，国际国内漫游畅通。根据客户在网时间和号码情况进行挽留，如：您是我们的老客户，如办理退网您的朋友与您联系会不太方便，或者您的号码这么好放弃了实在可惜。"}, {"t": "销", "s": "销户挽留", "n": 18, "q": "客户手机遗失要销户，怎么挽留？", "a": "向客户推荐补卡业务。问清客户具体位置，把最近的营业厅介绍给客户，提示客户带上有效证件。话术：您使用这个号码也有一段时间，如办理退网您的朋友与您联系不太方便，我建议您补一张卡，补卡后号码不会改变也不会影响您的帐户，原来的SIM卡就自动作废了。"}, {"t": "销", "s": "销户挽留", "n": 19, "q": "客户已在使用其他运营商移动号码要销户，怎么挽留？", "a": "了解选择其它网络的原因，根据不同情况进行挽留。首先感谢客户对公司支持，同时了解客户选择其它网络的原因，根据不同情况进行挽留，参考相关挽留方式。"}, {"t": "销", "s": "销户挽留", "n": 20, "q": "客户有多余的移动号码要销户，怎么挽留？", "a": "建议给他人使用。话术：建议您将这个号码送给您的家属或朋友，如话费不高可转其它套餐。根据现行相关优惠政策给予介绍。"}, {"t": "销", "s": "销户挽留", "n": 21, "q": "客户觉得号码不好或号码知道的人太多要销户，怎么挽留？", "a": "介绍一机双号等业务或介绍改号业务。话术：建议您使用一机双号业务，或我们还可为您提供改号服务，可到归属地自办营业厅申请办理。挽留不失败则问清客户位置，介绍最近营业厅，提示带有效证件前去办理。"}, {"t": "销", "s": "销户挽留", "n": 22, "q": "客户调离外地要销户，怎么挽留？", "a": "问清客户去向。话术：感谢您对公司支持，也希望您能一如既往使用中国移动品牌。您方不方便告诉我您将去哪里（根据客户去向作不同反应）。"}, {"t": "销", "s": "销户FAQ", "n": 23, "q": "普通客户想销户，能把话费取出来吗？", "a": "先挽留，如挽留不成功，按解释口径：如果确实要办理销号，可提供余额转移服务，将充值账户余额（除馈赠金外）一次性全额转移到同一归属地任意一个有效期内的移动号码账户上，凭身份证件到当地营业厅办理。如客户要求且名下无其他号码的，本金部分可退还现金，需提供本人银行卡。"}, {"t": "销", "s": "销户FAQ", "n": 24, "q": "号码不用了想注销，怎么处理？", "a": "判断客户类型，若是普通客户，需根据客户销户原因进行挽留。"}, {"t": "销", "s": "销户FAQ", "n": 25, "q": "不符合线上销户条件但不想去营业厅，号码不使用会自动销户吗？", "a": "若号码出现超长时间欠费不缴清，会进行销号处理。普通客户：账务停机后号码60天内（从停机当日开始算）客户不交纳欠费，系统按规定进行销号操作。"}, {"t": "销", "s": "销户FAQ", "n": 26, "q": "销户风险告知包括哪些内容？", "a": "销户后号码无法恢复。销户后绑定的银行卡、微信、支付宝等第三方业务需客户自行解绑。销户后原号码相关的积分、优惠等权益不再保留。销户后如涉及合约未到期，需按协议承担违约责任。"}]</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('bank').textContent);
+  var ROWS = Array.isArray(DATA) ? DATA : DATA.rows;
+  var list = document.getElementById('list');
+  var meta = document.getElementById('meta');
+  var q = document.getElementById('q');
+  var chipsEl = document.getElementById('chips');
+  var activeType = 'all';
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function hi(text, terms){
+    if(!text) return '';
+    var t = esc(text), out = t;
+    if(terms && terms.length){
+      terms.forEach(function(w){
+        if(!w) return;
+        var re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+        t = t.replace(re, function(m){return '\u0001'+m+'\u0002'});
+      });
+      out = t.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
+    }
+    return out;
+  }
+  function termsOf(qs){
+    return qs.toLowerCase().split(/\s+/).filter(function(w){return w.length>0});
+  }
+  function score(row, terms){
+    var hay = (row.q+' '+row.a+' '+(row.s||'')+' '+(row.t||'')).toLowerCase();
+    var sc = 0;
+    terms.forEach(function(w){
+      if(hay.indexOf(w) >= 0) sc += 1;
+    });
+    if(sc < terms.length) return 0;
+    terms.forEach(function(w){
+      var c = (row.q+' '+(row.a||'')).toLowerCase().split(w).length-1;
+      sc += Math.min(c,5)*0.1;
+    });
+    return sc;
+  }
+  function render(){
+    var qs = q.value.trim();
+    var terms = termsOf(qs);
+    var rows = ROWS;
+    if(activeType !== 'all'){
+      rows = rows.filter(function(r){return r.t === activeType});
+    }
+    var matched;
+    if(terms.length === 0){
+      matched = rows.slice();
+    } else {
+      matched = [];
+      rows.forEach(function(r){
+        var s = score(r, terms);
+        if(s > 0) matched.push([s, r]);
+      });
+      matched.sort(function(a,b){return b[0]-a[0]});
+      matched = matched.map(function(x){return x[1]});
+    }
+    meta.textContent = terms.length ? ('命中 ' + matched.length + ' 条') : ('题库共 ' + rows.length + ' 条，输入关键词开始搜索');
+    var shown = matched.slice(0, 200);
+    if(!shown.length){
+      list.innerHTML = '<div class="empty">没有匹配「'+esc(qs)+'」的题目<br>试试更短的关键词</div>';
+      return;
+    }
+    var html = '';
+    shown.forEach(function(r){
+      html += '<div class="card">';
+      html += '<span class="tag">'+esc(r.t)+'</span><span class="no">'+esc(r.s)+' · 第'+r.n+'题</span>';
+      html += '<div class="qt">' + hi(r.q, terms) + '</div>';
+      if(r.a){
+        html += '<div class="ans"><span class="lbl">答案</span>' + hi(r.a, terms) + '</div>';
+      }
+      html += '</div>';
+    });
+    if(matched.length > 200){
+      html += '<div class="empty">已显示前 200 条，共 '+matched.length+' 条，请细化关键词</div>';
+    }
+    list.innerHTML = html;
+  }
+  function buildChips(){
+    var TYPES = [null,["all","全部"],["过","过户"],["优","优选号码"],["销","销户"]];
+    var h = '';
+    TYPES.slice(1).forEach(function(t){
+      h += '<span class="chip'+(t[0]===activeType?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</span>';
+    });
+    chipsEl.innerHTML = h;
+    chipsEl.querySelectorAll('.chip').forEach(function(c){
+      c.addEventListener('click', function(){
+        activeType = c.getAttribute('data-t');
+        chipsEl.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on', x===c)});
+        render();
+      });
+    });
+  }
+  window.switchPage = function(page){
+    activeType = page;
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on', t.getAttribute('data-page')===page)});
+    buildChips();
+    render();
+    window.scrollTo(0,0);
+  };
+  q.addEventListener('input', render);
+  document.getElementById('clear').addEventListener('click', function(){ q.value=''; render(); q.focus(); });
+  buildChips();
+  render();
+})();
+</script>
+</body>
+</html>
